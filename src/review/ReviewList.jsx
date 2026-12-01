@@ -6,6 +6,7 @@ import { Box, Skeleton, Stack, Typography } from '@mui/material';
 import { List, Title, useListContext } from 'react-admin';
 import { useSearchParams } from 'react-router-dom';
 import { ExplainList, useExplainItems } from './ExplainList.jsx';
+import { SuggestionList, useRuleSuggestions } from './SuggestionList.jsx';
 import { useMonths } from '../hooks.js';
 import { CategorizePanel } from '../components/CategorizePanel.jsx';
 import { SplitLayout } from '../components/SidePanel.jsx';
@@ -158,12 +159,13 @@ function ReviewTabs({ tab, onChange }) {
   const uncat = months.reduce((s, m) => s + num(m.uncategorized_count), 0);
   const { data: vague = [] } = useExplainItems();
   const open = vague.filter((r) => r.open > 0).length;
-  const tabs = [['uncat', 'Uncategorised', uncat], ['explain', 'Cash & other', open]];
+  const { data: suggestions = [] } = useRuleSuggestions();
+  const tabs = [['uncat', 'Uncategorised', uncat], ['explain', 'Cash & other', open], ['rules', <><Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Suggested rules</Box><Box component="span" sx={{ display: { sm: 'none' } }}>Rules</Box></>, suggestions.length]];
   return (
     <Box role="tablist" aria-label="Review" sx={{ display: 'flex', gap: 0.5, mt: 1.25, mb: 1.25, p: 0.5, bgcolor: 'cockpit.panel', borderRadius: '12px', width: { xs: '100%', sm: 'fit-content' } }}>
       {tabs.map(([key, label, count]) => (
         <Box key={key} component="button" type="button" role="tab" aria-selected={tab === key} onClick={() => onChange(key)}
-          sx={{ font: 'inherit', fontSize: 15, fontWeight: tab === key ? 600 : 500, border: 0, cursor: 'pointer', borderRadius: '9px', px: 2, minHeight: 44, flex: { xs: 1, sm: 'none' }, justifyContent: 'center', display: 'inline-flex', alignItems: 'center', gap: 1,
+          sx={{ font: 'inherit', fontSize: { xs: 14, sm: 15 }, whiteSpace: 'nowrap', fontWeight: tab === key ? 600 : 500, border: 0, cursor: 'pointer', borderRadius: '9px', px: { xs: 0.75, sm: 2 }, minHeight: 44, flex: { xs: '1 1 auto', sm: 'none' }, justifyContent: 'center', display: 'inline-flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'center', gap: { xs: 0.25, sm: 1 }, py: { xs: 0.5, sm: 0 },
             bgcolor: tab === key ? 'cockpit.hatch' : 'transparent', color: tab === key ? 'cockpit.accText' : 'cockpit.tx2' }}>
           {label}
           {count > 0 && <Box component="span" sx={{ fontSize: 12, fontWeight: 600, color: 'cockpit.warn', bgcolor: 'cockpit.warnBg', borderRadius: '999px', px: '7px', lineHeight: '18px' }}>{count}</Box>}
@@ -175,8 +177,8 @@ function ReviewTabs({ tab, onChange }) {
 
 export function ReviewList() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'explain' ? 'explain' : 'uncat';
-  const onTab = (t) => setParams(t === 'explain' ? { tab: 'explain' } : {}, { replace: true });
+  const tab = ['explain', 'rules'].includes(params.get('tab')) ? params.get('tab') : 'uncat';
+  const onTab = (t) => setParams(t === 'uncat' ? {} : { tab: t }, { replace: true });
   return (
     <Box>
       <ReviewTabs tab={tab} onChange={onTab} />
@@ -187,7 +189,7 @@ export function ReviewList() {
       ) : (
         <>
           <Title title="Review" />
-          <ExplainList />
+          {tab === 'explain' ? <ExplainList /> : <SuggestionList />}
         </>
       )}
     </Box>

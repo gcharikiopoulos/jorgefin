@@ -102,6 +102,13 @@ for (const ym of months) {
   }
 }
 
+// Categorised by hand, twice, with no rule: shows up in Review › Suggested rules.
+for (const [ym, day, amount] of [['2020-12', 9, 4.6], ['2021-01', 12, 5.2]]) {
+  addTxn(ym, day, 'POS KALIMERA BAKERY 31', amount, false, null);
+  Object.assign(txns[txns.length - 1], { category_id: 1, category_source: 'manual' });
+}
+const dismissed = new Set();
+
 // ---- view builders --------------------------------------------------------
 
 const catById = (id) => categories.find((c) => c.id === id) || null;
@@ -290,6 +297,44 @@ function fin_set_category({ p_txn_id, p_category_id, p_note = null }) {
   return null;
 }
 
+// Same as db/015 v_account_status. The demo's other accounts get fixed dates: the
+// savings account is fed by statements and is a month behind, to show the warning.
+function vAccountStatus() {
+  const through = txns.reduce((m, t) => (t.posting_date > m ? t.posting_date : m), '');
+  const back = (days) => { const d = new Date(`${through}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - days); return d.toISOString().slice(0, 10); };
+  return [
+    { account_id: 1, name: 'Everyday account', kind: 'cash', through, last_alert: through, last_statement: back(50), last_manual: null, txn_count: txns.length },
+    { account_id: 2, name: 'Savings', kind: 'savings', through: back(40), last_alert: null, last_statement: back(40), last_manual: null, txn_count: 12 },
+    { account_id: 3, name: 'Fund', kind: 'investment', through: back(70), last_alert: null, last_statement: null, last_manual: back(70), txn_count: 2 },
+  ];
+}
+
+// Same as db/015 v_rule_suggestions.
+function vRuleSuggestions() {
+  const groups = new Map();
+  for (const t of txns) {
+    if (t.category_source !== 'manual' || t.category_id == null || dismissed.has(t.description_norm)) continue;
+    if (rules.some((r) => (r.match_type === 'prefix' ? t.description_norm.startsWith(r.pattern) : t.description_norm === r.pattern))) continue;
+    const g = groups.get(t.description_norm) || { description_norm: t.description_norm, sample_description: t.description, cats: new Set(), txn_count: 0, amount_min: Infinity, amount_max: 0, last_seen: t.posting_date, account_ids: [] };
+    g.cats.add(t.category_id);
+    g.txn_count += 1;
+    g.amount_min = Math.min(g.amount_min, Number(t.amount));
+    g.amount_max = Math.max(g.amount_max, Number(t.amount));
+    if (t.posting_date > g.last_seen) g.last_seen = t.posting_date;
+    if (!g.account_ids.includes(t.account_id)) g.account_ids.push(t.account_id);
+    groups.set(t.description_norm, g);
+  }
+  return [...groups.values()].filter((g) => g.txn_count >= 2 && g.cats.size === 1).map(({ cats, ...g }) => {
+    const category_id = [...cats][0];
+    return { ...g, category_id, category: catById(category_id)?.name ?? null, amount_min: money(g.amount_min), amount_max: money(g.amount_max) };
+  });
+}
+
+function fin_dismiss_suggestion({ p_description_norm }) {
+  dismissed.add(p_description_norm);
+  return null;
+}
+
 // ---- public interface used by api.js ---------------------------------------
 
 const views = {
@@ -300,6 +345,8 @@ const views = {
   v_monthly_by_category: vMonthlyByCategory,
   v_daily_spend: vDailySpend,
   v_review_queue: vReviewQueue,
+  v_account_status: vAccountStatus,
+  v_rule_suggestions: vRuleSuggestions,
   v_merchant_summary: vMerchantSummary,
   v_balance_daily: vBalanceDaily,
   v_budget_status: () => [],
@@ -384,7 +431,7 @@ function fin_set_splits({ p_txn_id, p_lines }) {
   return lines.length;
 }
 
-const functions = { fin_set_splits, fin_categorize, fin_set_category, fin_save_category, fin_delete_category, fin_move_category };
+const functions = { fin_dismiss_suggestion, fin_set_splits, fin_categorize, fin_set_category, fin_save_category, fin_delete_category, fin_move_category };
 
 const delay = () => new Promise((r) => setTimeout(r, 150 + Math.random() * 250));
 
