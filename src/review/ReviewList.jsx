@@ -9,6 +9,7 @@ import { ExplainList, useExplainItems } from './ExplainList.jsx';
 import { useMonths } from '../hooks.js';
 import { CategorizePanel } from '../components/CategorizePanel.jsx';
 import { SplitLayout } from '../components/SidePanel.jsx';
+import { useAccountNames } from '../components/TxnLine.jsx';
 import { hideBelowMd, hideBelowSm, isTyping, phoneLine, rowSx, tableSx, tdSx, thSx, wrapOnPhone } from '../components/dense.js';
 import { Label, Mono } from '../dashboard/parts.jsx';
 import { formatDayMonth, formatDate, sameText, signedAmount } from '../format.js';
@@ -41,8 +42,11 @@ function SortHead({ field, children, sx }) {
   );
 }
 
+const seen = (r) => (r.first_seen === r.last_seen ? formatDayMonth(r.first_seen) : `${formatDayMonth(r.first_seen)} – ${formatDayMonth(r.last_seen)}`);
+
 function ReviewBody() {
   const { data = [], isPending } = useListContext();
+  const accountNames = useAccountNames();
   const [selectedId, setSelectedId] = useState(null);
   const [cursor, setCursor] = useState(-1);
   const rowRefs = useRef(new Map());
@@ -113,11 +117,12 @@ function ReviewBody() {
             <SortHead field="sample_description">Description</SortHead>
             <SortHead field="txn_count" sx={{ ...hideBelowSm, width: 64, textAlign: 'right' }}>Count</SortHead>
             <SortHead field="debit_count" sx={{ ...hideBelowSm, width: 96 }}>Out · in</SortHead>
+            <Box component="th" sx={{ ...thSx, ...hideBelowMd, width: '18%' }}>Account</Box>
             <SortHead field="last_seen" sx={{ ...hideBelowMd, width: 150 }}>Seen</SortHead>
             <SortHead field="net_amount" sx={{ width: { xs: 96, sm: 100 }, textAlign: 'right' }}>Net €</SortHead>
           </tr></thead>
           <tbody>
-            {isPending && [0, 1, 2, 3].map((i) => <tr key={i}><Box component="td" colSpan={5} sx={{ ...tdSx, maxWidth: 'none' }}><Skeleton height={18} /></Box></tr>)}
+            {isPending && [0, 1, 2, 3].map((i) => <tr key={i}><Box component="td" colSpan={6} sx={{ ...tdSx, maxWidth: 'none' }}><Skeleton height={18} /></Box></tr>)}
             {data.map((r, i) => {
               const norm = !sameText(r.sample_description, r.description_norm) ? r.description_norm : '';
               const outN = num(r.debit_count), inN = num(r.credit_count);
@@ -128,15 +133,15 @@ function ReviewBody() {
                   <Box component="td" sx={{ ...tdSx, ...wrapOnPhone }} title={[r.sample_description, norm].filter(Boolean).join(' · ')}>
                     <Box component="span" sx={{ fontWeight: 600 }}>{r.sample_description || r.description_norm}</Box>
                     {norm && <Mono sx={{ fontSize: 13, color: 'cockpit.tx3', ml: 1, display: { xs: 'none', sm: 'inline' } }}>{norm}</Mono>}
-                    <Box sx={phoneLine}>
-                      {num(r.txn_count)} {num(r.txn_count) === 1 ? 'transaction' : 'transactions'} · {r.first_seen === r.last_seen ? formatDayMonth(r.first_seen) : `${formatDayMonth(r.first_seen)} – ${formatDayMonth(r.last_seen)}`}
+                    <Box sx={{ ...phoneLine, display: { xs: 'block', md: 'none' } }}>
+                      <Box component="span" sx={{ display: { sm: 'none' } }}>{num(r.txn_count)} {num(r.txn_count) === 1 ? 'transaction' : 'transactions'} · {seen(r)} · </Box>
+                      <Box component="span" sx={{ color: 'cockpit.tx2' }}>{accountNames(r.account_ids)}</Box>
                     </Box>
                   </Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, ...monoSx, textAlign: 'right', fontWeight: 600 }}>{num(r.txn_count)}</Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, ...monoSx, fontSize: 13.5, color: 'cockpit.tx3' }}>{outN} · {inN}</Box>
-                  <Box component="td" sx={{ ...tdSx, ...hideBelowMd, ...monoSx, fontSize: 13.5, color: 'cockpit.tx2' }} title={`${formatDate(r.first_seen)} – ${formatDate(r.last_seen)}`}>
-                    {r.first_seen === r.last_seen ? formatDayMonth(r.first_seen) : `${formatDayMonth(r.first_seen)} – ${formatDayMonth(r.last_seen)}`}
-                  </Box>
+                  <Box component="td" sx={{ ...tdSx, ...hideBelowMd, fontSize: 13.5, color: 'cockpit.tx2' }} title={accountNames(r.account_ids)}>{accountNames(r.account_ids)}</Box>
+                  <Box component="td" sx={{ ...tdSx, ...hideBelowMd, ...monoSx, fontSize: 13.5, color: 'cockpit.tx2' }} title={`${formatDate(r.first_seen)} – ${formatDate(r.last_seen)}`}>{seen(r)}</Box>
                   <Box component="td" sx={{ ...tdSx, ...monoSx, fontWeight: 600, textAlign: 'right', color: num(r.net_amount) > 0 ? 'cockpit.pos' : 'cockpit.tx' }}>{signedAmount(r.net_amount)}</Box>
                 </Box>
               );

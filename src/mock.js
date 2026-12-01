@@ -230,8 +230,9 @@ function vReviewQueue() {
   for (const t of txns) {
     if (t.category_id != null) continue;
     if (splits.filter((s) => s.txn_id === t.id).reduce((a, s) => a + s.amount, 0) >= Number(t.amount)) continue;
-    const g = groups.get(t.description_norm) || { description_norm: t.description_norm, sample_description: t.description, txn_count: 0, debit_count: 0, credit_count: 0, total_out: 0, total_in: 0, first_seen: t.txn_date, last_seen: t.txn_date };
+    const g = groups.get(t.description_norm) || { description_norm: t.description_norm, sample_description: t.description, txn_count: 0, debit_count: 0, credit_count: 0, total_out: 0, total_in: 0, first_seen: t.txn_date, last_seen: t.txn_date, account_ids: [] };
     const amount = Number(t.amount);
+    if (!g.account_ids.includes(t.account_id)) g.account_ids = [...g.account_ids, t.account_id].sort((a, b) => a - b);
     g.txn_count += 1;
     if (t.direction === 'credit') { g.credit_count += 1; g.total_in += amount; } else { g.debit_count += 1; g.total_out += amount; }
     if (t.txn_date < g.first_seen) g.first_seen = t.txn_date;
