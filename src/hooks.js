@@ -12,6 +12,17 @@ export function useCategories() {
   });
 }
 
+// Accounts [{ id, bank, name, kind }], and a lookup from id to name.
+export function useAccounts() {
+  const dataProvider = useDataProvider();
+  return useQuery({ queryKey: ['accounts'], queryFn: () => dataProvider.getAccounts(), staleTime: 5 * 60_000 });
+}
+
+export function useAccountName() {
+  const { data: accounts = [] } = useAccounts();
+  return (id) => accounts.find((a) => String(a.id) === String(id))?.name || '';
+}
+
 // v_monthly_summary rows, newest first.
 export function useMonths() {
   const dataProvider = useDataProvider();

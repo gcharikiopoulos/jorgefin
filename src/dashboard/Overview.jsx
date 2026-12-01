@@ -7,7 +7,7 @@ import { Box, Button, IconButton, Skeleton, Stack, Typography } from '@mui/mater
 import { Title } from 'react-admin';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { useCategories, useMonths } from '../hooks.js';
+import { useAccountName, useCategories, useMonths } from '../hooks.js';
 import { num } from '../backend.js';
 import { amount, formatDayMonth, formatMonth, formatShortMonth, signedAmount, txnName } from '../format.js';
 import { BalanceChart, EmptyOrDenied, avg, rollup, thisMonth, transactionsLink, useBalance, useBreakdown, useMonthTransactions } from './Dashboard.jsx';
@@ -145,6 +145,7 @@ function WhereItWent({ month, spent }) {
 }
 
 function Latest({ query }) {
+  const accountName = useAccountName();
   if (query.isPending) return <Skeleton variant="rounded" height={220} />;
   const rows = (query.data || []).slice(0, 5);
   if (!rows.length) return <Typography sx={{ color: 'cockpit.tx3', py: 2 }}>No transactions this month.</Typography>;
@@ -154,7 +155,7 @@ function Latest({ query }) {
       <Stack key={t.id} direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 2, py: 1.25, borderTop: 1, borderColor: 'cockpit.line' }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{txnName(t).name}</Typography>
-          <Typography sx={{ fontSize: 13, color: 'cockpit.tx3' }}>{formatDayMonth(t.txn_date)} · {t.category_id == null ? 'Uncategorised' : t.category}</Typography>
+          <Typography sx={{ fontSize: 13, color: 'cockpit.tx3' }}>{formatDayMonth(t.txn_date)} · {t.category_id == null ? 'Uncategorised' : t.category} · {accountName(t.account_id)}</Typography>
         </Box>
         <Typography sx={{ ...figureSx, fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', color: v > 0 ? 'cockpit.pos' : undefined }}>{signedAmount(v)} €</Typography>
       </Stack>
