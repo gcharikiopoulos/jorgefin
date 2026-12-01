@@ -31,6 +31,16 @@ export default defineConfig({
   base: './',
   plugins: [react(), serviceWorker()],
   build: {
-    chunkSizeWarningLimit: 1500,
+    chunkSizeWarningLimit: 500,
+    rollupOptions: {
+      output: {
+        // One chunk per library: they rarely change, so after a deploy the browser
+        // keeps them cached and fetches only the app's own code.
+        manualChunks(id) {
+          const pkg = id.match(/node_modules\/((?:@[^/]+\/)?[^/]+)/)?.[1];
+          return pkg ? `lib-${pkg.replace('/', '-')}` : undefined;
+        },
+      },
+    },
   },
 });

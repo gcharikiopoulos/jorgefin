@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react';
+import { Box, Skeleton } from '@mui/material';
 import { Admin, CustomRoutes, Resource } from 'react-admin';
 import { Route } from 'react-router-dom';
 import { QueryClient } from '@tanstack/react-query';
@@ -7,12 +9,22 @@ import { lightTheme, darkTheme } from './theme.js';
 import { Layout } from './Layout.jsx';
 import { LoginPage } from './LoginPage.jsx';
 import { NotAuthorised } from './NotAuthorised.jsx';
-import { Reports } from './dashboard/Dashboard.jsx';
 import { Overview } from './dashboard/Overview.jsx';
-import { TransactionList } from './transactions/TransactionList.jsx';
-import { ReviewList } from './review/ReviewList.jsx';
-import { CategoryList } from './categories/CategoryList.jsx';
-import { Expenses } from './expenses/Expenses.jsx';
+// The Overview shares its charts with Reports, so Reports loads with it.
+import { Reports } from './dashboard/Dashboard.jsx';
+
+// Pages other than the Overview load when first opened, so the app starts with
+// less to download. The service worker still caches them all for offline use.
+const page = (load, name) => {
+  const Lazy = lazy(() => load().then((m) => ({ default: m[name] })));
+  return function Page(props) {
+    return <Suspense fallback={<Box sx={{ p: 3 }}><Skeleton variant="rounded" height={320} /></Box>}><Lazy {...props} /></Suspense>;
+  };
+};
+const TransactionList = page(() => import('./transactions/TransactionList.jsx'), 'TransactionList');
+const ReviewList = page(() => import('./review/ReviewList.jsx'), 'ReviewList');
+const CategoryList = page(() => import('./categories/CategoryList.jsx'), 'CategoryList');
+const Expenses = page(() => import('./expenses/Expenses.jsx'), 'Expenses');
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -7,10 +7,20 @@
 const CACHE_NAME = 'finance-shell-__CACHE_VERSION__';
 const SHELL = __SHELL_FILES__;
 
+// Built files under assets/ have a content hash in their name, so a file the
+// previous deploy already cached is the same file: copy it over instead of
+// downloading it again. Only what changed (usually the app's own code) is fetched.
+async function fillCache() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(SHELL.map(async (file) => {
+    const old = file.startsWith('assets/') ? await caches.match(file) : undefined;
+    if (old) return cache.put(file, old);
+    return cache.add(file);
+  }));
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()),
-  );
+  event.waitUntil(fillCache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

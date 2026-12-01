@@ -10,8 +10,8 @@ import { CategorySelect } from '../components/CategorySelect.jsx';
 import { Label, Mono } from '../dashboard/parts.jsx';
 import { Inspector } from './Inspector.jsx';
 import { amount, categoryTree, formatDayMonth, formatMonth, formatTime, parseDate, signedAmount, sourceShort, txnName, txnTypeLabel } from '../format.js';
-import { TxnMeta, TxnTitle, splitParts } from '../components/TxnLine.jsx';
-import { useAccountName, useAccounts, useCategories, useMonths, useRefreshAfterWrite } from '../hooks.js';
+import { TxnAccount, TxnMeta, TxnTitle, splitParts } from '../components/TxnLine.jsx';
+import { useAccounts, useCategories, useMonths, useRefreshAfterWrite } from '../hooks.js';
 import { monoSx } from '../theme.js';
 import { CONTROL, ROW, TOP_BAR } from '../components/dense.js';
 import { SortTh } from '../components/SortTh.jsx';
@@ -214,7 +214,6 @@ function Ledger() {
   const md = useMediaQuery((t) => t.breakpoints.up('md'));
   const sm = useMediaQuery((t) => t.breakpoints.up('sm'));
   const cols = wide ? 8 : md ? 7 : sm ? 6 : 2; // columns actually shown, for the full-width rows
-  const accountName = useAccountName();
   const [cursor, setCursor] = useState(-1);
   const [inspectId, setInspectId] = useState(null);
   const [selected, setSelected] = useState(() => new Set());
@@ -348,7 +347,7 @@ function Ledger() {
                           </Box>
                           <Box component="td" sx={{ ...td, ...hideBelowLg, fontSize: 13.5, color: 'cockpit.tx2' }}>{txnTypeLabel(r.txn_type)}</Box>
                           <Box component="td" sx={{ ...td, ...hideXs, whiteSpace: 'normal', overflow: 'visible', py: 0.5, px: 1.5 }}><CategoryTag wrap categoryId={r.category_id} name={r.category} color={r.color} />{splitParts(r) > 0 && <Box component="span" sx={{ display: 'block', fontSize: 12.5, color: 'cockpit.tx3', mt: 0.25 }}>Split · {splitParts(r)} parts</Box>}</Box>
-                          <Box component="td" sx={{ ...td, ...hideXs, fontSize: 13.5, color: 'cockpit.tx2' }} title={accountName(r.account_id)}>{accountName(r.account_id)}</Box>
+                          <Box component="td" sx={{ ...td, ...hideXs, fontSize: 13.5, color: 'cockpit.tx2' }} ><TxnAccount t={r} /></Box>
                           <Box component="td" sx={{ ...td, ...hideSm, ...monoSx, fontSize: 13, color: 'cockpit.tx3' }}>{sourceShort(r.source)}</Box>
                           <Box component="td" sx={{ ...td, ...monoSx, fontSize: { xs: 15, sm: 14 }, fontWeight: 600, textAlign: 'right', verticalAlign: { xs: 'top', sm: 'middle' }, pt: { xs: 1, sm: 0 }, pl: { xs: 0.5, sm: 1.5 }, pr: { xs: 1.25, sm: 1.5 }, color: r.direction === 'credit' ? 'cockpit.pos' : 'cockpit.tx' }}>{signedAmount(r.signed_amount)}</Box>
                         </Box>

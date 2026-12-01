@@ -13,7 +13,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useCategories, useMonths } from '../hooks.js';
 import { num } from '../backend.js';
-import { TxnMeta, TxnTitle } from '../components/TxnLine.jsx';
+import { TxnAccount, TxnMeta, TxnTitle } from '../components/TxnLine.jsx';
 import { amount, axisAmount, categoryColor, formatDayMonth, formatMonth, formatShortMonth, txnName } from '../format.js';
 import { EmptyOrDenied, avg, thisMonth, transactionsLink } from '../dashboard/Dashboard.jsx';
 import { Card, Figure, MonthSwitch, TextLink } from '../dashboard/Overview.jsx';
@@ -518,7 +518,7 @@ function Details({ rows, prevRows, nameOf, topOf, colorOf, accountName }) {
                     <TxnMeta t={r} categoryLabel={r.categoryName} split={false} note show={{ date: { xs: 'inline', sm: 'none' }, category: { xs: 'inline-flex', sm: 'none' }, note: { xs: 'inline', sm: 'none' } }} sx={{ display: { xs: 'flex', md: 'none' }, mt: 0.25 }} />
                   </Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, color: 'cockpit.tx2' }}>{r.categoryName}</Box>
-                  <Box component="td" sx={{ ...tdSx, ...hideBelowMd, color: 'cockpit.tx3' }}>{r.account}</Box>
+                  <Box component="td" sx={{ ...tdSx, ...hideBelowMd, color: 'cockpit.tx3' }}><TxnAccount t={r} /></Box>
                   <Box component="td" sx={{ ...tdSx, ...right, fontWeight: 600, color: r.spend < 0 ? 'cockpit.pos' : 'cockpit.tx' }}>{r.spend < 0 ? `+${amount(-r.spend)}` : amount(r.spend)}</Box>
                 </tr>
               ))}

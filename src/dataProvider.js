@@ -254,6 +254,24 @@ export const dataProvider = {
       return unwrap(await client.from('accounts').select('id,bank,name,kind').order('id')).data;
     }),
 
+  // Per account: the latest transaction date overall and from each feed (db/015).
+  getAccountStatus: () =>
+    guard(async () => {
+      if (isMock) return (await getMock()).select('v_account_status');
+      const client = await getFreshClient();
+      return unwrap(await client.from('v_account_status').select('*').order('account_id')).data;
+    }),
+
+  // Bank texts categorised by hand the same way at least twice, with no rule (db/015).
+  getRuleSuggestions: () =>
+    guard(async () => {
+      const rows = isMock ? await (await getMock()).select('v_rule_suggestions')
+        : unwrap(await (await getFreshClient()).from('v_rule_suggestions').select('*')).data;
+      return rows.sort((a, b) => num(b.txn_count) - num(a.txn_count) || String(b.last_seen).localeCompare(String(a.last_seen)));
+    }),
+
+  dismissSuggestion: (descriptionNorm) => guard(() => rpc('fin_dismiss_suggestion', { p_description_norm: descriptionNorm })),
+
   // ---- writes ----
 
   // Creates a rule and applies it. Returns the number of transactions updated.

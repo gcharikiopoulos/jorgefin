@@ -9,6 +9,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useCategories, useMonths } from '../hooks.js';
 import { TxnMeta, TxnTitle } from '../components/TxnLine.jsx';
+import { AccountsBanner, AccountsList } from './Accounts.jsx';
 import { num } from '../backend.js';
 import { amount, formatMonth, formatShortMonth, signedAmount } from '../format.js';
 import { BalanceChart, EmptyOrDenied, avg, rollup, thisMonth, transactionsLink, useBalance, useBreakdown, useMonthTransactions } from './Dashboard.jsx';
@@ -199,6 +200,7 @@ export function Overview() {
         <MonthSwitch months={months} index={index} onChange={setIndex} />
       </Stack>
 
+      <AccountsBanner />
       <ReviewBanner count={num(m.uncategorized_count)} total={uncatTotal} />
       <Figures months={months} index={index} />
 
@@ -215,6 +217,10 @@ export function Overview() {
           <Card title="Balance">
             <Typography sx={{ fontSize: 14, color: 'cockpit.tx3', mt: -1, mb: 1 }}>Last 12 months · investments at what you put in</Typography>
             <Box sx={{ mx: -1.5 }}><BalanceChart month={month} /></Box>
+          </Card>
+          <Card title="Accounts">
+            <Typography sx={{ fontSize: 14, color: 'cockpit.tx3', mt: -1, mb: 1 }}>Where each account's data comes from, and how far it goes</Typography>
+            <AccountsList />
           </Card>
           <Card title="Latest" link={<TextLink to={transactionsLink({ month })}>All transactions ›</TextLink>}>
             <Latest query={txQuery} />

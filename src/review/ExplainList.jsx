@@ -10,8 +10,8 @@ import { Inspector } from '../transactions/Inspector.jsx';
 import { SplitLayout } from '../components/SidePanel.jsx';
 import { SortTh, sortRows } from '../components/SortTh.jsx';
 import { hideBelowMd, hideBelowSm, rowSx, tableSx, tdSx, thSx, wrapOnPhone } from '../components/dense.js';
-import { useAccountName, useCategories } from '../hooks.js';
-import { TxnMeta, TxnTitle } from '../components/TxnLine.jsx';
+import { useCategories } from '../hooks.js';
+import { TxnAccount, TxnMeta, TxnTitle } from '../components/TxnLine.jsx';
 import { amount, formatDayMonth, txnName } from '../format.js';
 import { num } from '../backend.js';
 
@@ -43,7 +43,6 @@ export function useExplainItems() {
 }
 
 export function ExplainList() {
-  const accountName = useAccountName();
   const { data = [], isPending, categories } = useExplainItems();
   const [period, setPeriod] = useState(6);
   const [category, setCategory] = useState('');
@@ -107,7 +106,7 @@ export function ExplainList() {
                     <TxnMeta t={r} note show={{ date: { xs: 'inline', sm: 'none' }, category: { xs: 'inline-flex', sm: 'none' }, note: { xs: 'inline', sm: 'none' } }} sx={{ display: { xs: 'flex', md: 'none' }, mt: 0.25 }} />
                   </Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, color: 'cockpit.tx2' }}>{r.category}</Box>
-                  <Box component="td" sx={{ ...tdSx, ...hideBelowMd, color: 'cockpit.tx2' }}>{accountName(r.account_id)}</Box>
+                  <Box component="td" sx={{ ...tdSx, ...hideBelowMd, color: 'cockpit.tx2' }}><TxnAccount t={r} /></Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowMd, ...right, color: 'cockpit.tx2' }}>{amount(r.amount)}</Box>
                   <Box component="td" sx={{ ...tdSx, ...right, fontWeight: 600, color: r.open ? 'cockpit.tx' : 'cockpit.pos' }}>{r.open ? amount(r.open) : '✓'}</Box>
                 </Box>

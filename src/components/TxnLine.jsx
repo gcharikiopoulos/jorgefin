@@ -58,3 +58,10 @@ export function TxnMeta({ t, date = 'day', category = true, categoryLabel, split
     </Stack>
   );
 }
+
+// The account a transaction is on, for an Account column in a table.
+export function TxnAccount({ t }) {
+  const accountName = useAccountName();
+  const name = accountName(t.account_id);
+  return <Box component="span" title={name}>{name || '—'}</Box>;
+}
