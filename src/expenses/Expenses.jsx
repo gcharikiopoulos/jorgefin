@@ -310,7 +310,7 @@ function CategoryTable({ cats, total, prevTotal, avgTotal, winMonths, focus, onF
   if (!cats.length) return <Typography sx={{ color: 'cockpit.tx3', py: 4, textAlign: 'center' }}>No spending matches these filters.</Typography>;
   const head = (field, label, sx, first) => <SortTh field={field} first={first} sort={sort} onSort={setSort} sx={{ ...thSx, ...sx }}>{label}</SortTh>;
   const right = { textAlign: 'right' };
-  const row = (c, { sub, top, color }) => {
+  const row = (c, { sub, color }) => {
     const isOpen = open.has(c.key);
     const focused = focus?.key === c.key;
     return (

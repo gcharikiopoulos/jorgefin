@@ -13,7 +13,6 @@ import {
 } from '../format.js';
 import { SortTh, sortRows } from '../components/SortTh.jsx';
 import { monoSx } from '../theme.js';
-import { CategoryTag } from '../components/CategoryTag.jsx';
 import { CONTROL, ROW, hideBelowSm, phoneLine, wrapOnPhone } from '../components/dense.js';
 
 const MAX_CATEGORIES = 10;
@@ -505,14 +504,13 @@ function CategoryTable({ months, index }) {
   const theme = useTheme();
   const dataProvider = useDataProvider();
   const { data: categories = [] } = useCategories();
-  const month = months[index].month;
   const past = months.slice(index, index + 6).map((m) => m.month); // newest first
   const results = useQueries({ queries: past.map((mm) => ({ queryKey: ['breakdown', mm], queryFn: () => dataProvider.getCategoryBreakdown(mm, 'expense') })) });
   const cur = results[0];
   const [sort, setSort] = useState({ field: 'total', order: 'DESC' });
   return (
     <QueryState query={cur} height={200} empty="No spending this month.">
-      {(rows) => {
+      {() => {
         const groups = past.map((_, i) => rollup(results[i]?.data, categories));
         const now = [...groups[0].values()].sort((a, b) => b.total - a.total);
         const total = now.reduce((s, g) => s + g.total, 0);
@@ -642,7 +640,6 @@ function DailySpend({ month }) {
 const thSx = { ...monoSx, fontSize: 13, fontWeight: 500, color: 'cockpit.tx3', textAlign: 'left', px: 1.5, height: 36, borderBottom: 1, borderColor: 'cockpit.line', whiteSpace: 'nowrap' };
 const tdSx = { px: 1.5, height: ROW, borderBottom: 1, borderColor: 'cockpit.line', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 0 };
 const tableSx = { width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', '& tbody tr:hover td': { bgcolor: 'cockpit.panel2' } };
-const hideXs = { display: { xs: 'none', md: 'table-cell' } };
 
 function TopMerchants({ query }) {
   const theme = useTheme();
