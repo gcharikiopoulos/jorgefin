@@ -9,7 +9,7 @@ import { CategoryTag } from '../components/CategoryTag.jsx';
 import { CategorySelect } from '../components/CategorySelect.jsx';
 import { Label, Mono } from '../dashboard/parts.jsx';
 import { Inspector } from './Inspector.jsx';
-import { amount, categoryTree, formatDayMonth, formatMonth, formatTime, parseDate, signedAmount, sourceShort, txnName, txnTypeLabel } from '../format.js';
+import { categoryTree, formatDayMonth, formatMonth, formatTime, parseDate, signedAmount, sourceShort, txnName, txnTypeLabel } from '../format.js';
 import { TxnAccount, TxnMeta, TxnTitle, splitParts } from '../components/TxnLine.jsx';
 import { useAccounts, useCategories, useMonths, useRefreshAfterWrite } from '../hooks.js';
 import { monoSx } from '../theme.js';

@@ -15,7 +15,6 @@ import { isMock, num } from './backend.js';
 import { useMonths } from './hooks.js';
 import { OfflineBanner } from './OfflineBanner.jsx';
 import { Kbd, Label, Mono } from './dashboard/parts.jsx';
-import { monoSx } from './theme.js';
 import { version } from '../package.json';
 
 const SECTIONS = [
