@@ -10,7 +10,7 @@ import { Inspector } from '../transactions/Inspector.jsx';
 import { SplitLayout } from '../components/SidePanel.jsx';
 import { SortTh, sortRows } from '../components/SortTh.jsx';
 import { hideBelowMd, hideBelowSm, phoneLine, rowSx, tableSx, tdSx, thSx, wrapOnPhone } from '../components/dense.js';
-import { useCategories } from '../hooks.js';
+import { useAccountName, useCategories } from '../hooks.js';
 import { amount, formatDayMonth, txnName } from '../format.js';
 import { num } from '../backend.js';
 
@@ -42,6 +42,7 @@ export function useExplainItems() {
 }
 
 export function ExplainList() {
+  const accountName = useAccountName();
   const { data = [], isPending, categories } = useExplainItems();
   const [period, setPeriod] = useState(6);
   const [category, setCategory] = useState('');
@@ -90,6 +91,7 @@ export function ExplainList() {
               <SortTh field="txn_date" sort={sort} onSort={setSort} sx={{ ...thSx, ...hideBelowSm, width: 80 }}>Date</SortTh>
               <SortTh field="name" first="ASC" sort={sort} onSort={setSort} sx={thSx}>Description</SortTh>
               <SortTh field="category" first="ASC" sort={sort} onSort={setSort} sx={{ ...thSx, ...hideBelowSm, width: '20%' }}>Category</SortTh>
+              <SortTh field="account_id" first="ASC" sort={sort} onSort={setSort} sx={{ ...thSx, ...hideBelowMd, width: '18%' }}>Account</SortTh>
               <SortTh field="amount" sort={sort} onSort={setSort} sx={{ ...thSx, ...hideBelowMd, ...right, width: 104 }}>Amount</SortTh>
               <SortTh field="open" sort={sort} onSort={setSort} sx={{ ...thSx, ...right, width: { xs: 96, sm: 128 } }} title="Not explained yet">Open €</SortTh>
             </tr></thead>
@@ -101,9 +103,10 @@ export function ExplainList() {
                     <Box component="span" sx={{ fontWeight: 600 }}>{r.name}</Box>
                     {r.note && <Box component="span" sx={{ color: 'cockpit.tx3', ml: 1, display: { xs: 'none', sm: 'inline' } }}>{r.note}</Box>}
                     {r.split_count > 0 && <Box component="span" sx={{ color: 'cockpit.tx3', ml: 1, display: { xs: 'none', sm: 'inline' } }}>· split</Box>}
-                    <Box sx={phoneLine}>{formatDayMonth(r.txn_date)} · {r.category}{r.split_count > 0 ? ` · ${amount(r.amount)} split` : ''}</Box>
+                    <Box sx={{ ...phoneLine, display: { xs: 'block', md: 'none' } }}><Box component="span" sx={{ display: { sm: 'none' } }}>{formatDayMonth(r.txn_date)} · {r.category} · </Box>{accountName(r.account_id)}{r.split_count > 0 ? ` · ${amount(r.amount)} split` : ''}</Box>
                   </Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, color: 'cockpit.tx2' }}>{r.category}</Box>
+                  <Box component="td" sx={{ ...tdSx, ...hideBelowMd, color: 'cockpit.tx2' }}>{accountName(r.account_id)}</Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowMd, ...right, color: 'cockpit.tx2' }}>{amount(r.amount)}</Box>
                   <Box component="td" sx={{ ...tdSx, ...right, fontWeight: 600, color: r.open ? 'cockpit.tx' : 'cockpit.pos' }}>{r.open ? amount(r.open) : '✓'}</Box>
                 </Box>

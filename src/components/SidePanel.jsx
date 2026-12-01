@@ -12,6 +12,7 @@ import { monoSx } from '../theme.js';
 import { TOP_BAR } from './dense.js';
 import { SortTh } from './SortTh.jsx';
 import { num } from '../backend.js';
+import { useAccountName } from '../hooks.js';
 
 const PANEL_WIDTH = 380;
 
@@ -64,6 +65,7 @@ export function PanelHeader({ tag = 'Details', title, subtitle, icon, onClose, a
 // Transactions matching `filter`, newest first, 50 at a time. Clicking one opens
 // the category dialog. `note(row)` can add a line under a row.
 export function PanelTransactions({ filter, showCategory = true, note, title = 'Transactions' }) {
+  const accountName = useAccountName();
   const dataProvider = useDataProvider();
   const [limit, setLimit] = useState(50);
   const [selected, setSelected] = useState(null);
@@ -116,6 +118,7 @@ export function PanelTransactions({ filter, showCategory = true, note, title = '
                   <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: '2px 8px', mt: 0.25, minWidth: 0 }}>
                     {formatTime(r.txn_at) && <Mono sx={{ fontSize: 12.5, color: 'cockpit.tx3' }}>{formatTime(r.txn_at)}</Mono>}
                     {showCategory && <CategoryTag categoryId={r.category_id} name={r.category} color={r.color} sx={{ height: 20, minHeight: 20, fontSize: 12.5 }} />}
+                    <Box component="span" sx={{ fontSize: 12.5, color: 'cockpit.tx3' }}>{accountName(r.account_id)}</Box>
                     {extra && <Mono sx={{ fontSize: 12.5, color: 'cockpit.tx3', overflow: 'hidden', textOverflow: 'ellipsis' }}>{extra}</Mono>}
                   </Stack>
                 </Box>

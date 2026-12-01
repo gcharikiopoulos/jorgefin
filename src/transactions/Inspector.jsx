@@ -15,7 +15,7 @@ import { useIdentical } from '../components/SetCategoryDialog.jsx';
 import { Label, Mono } from '../dashboard/parts.jsx';
 import { amount, formatDate, formatShortMonth, formatTime, normalizeText, parseDate, signedAmount, sourceLabel, suggestPrefix, txnName, txnTypeLabel } from '../format.js';
 import { MIN_PREFIX, PrefixField, Segments } from '../components/PrefixField.jsx';
-import { useRefreshAfterWrite } from '../hooks.js';
+import { useAccountName, useRefreshAfterWrite } from '../hooks.js';
 import { num } from '../backend.js';
 
 const weekday = new Intl.DateTimeFormat('el-GR', { weekday: 'short' });
@@ -79,6 +79,7 @@ export function Inspector({ transaction: t, onClose, onPrev, onNext, onShowAll, 
   const notify = useNotify();
   const refresh = useRefresh();
   const refreshQueries = useRefreshAfterWrite();
+  const accountName = useAccountName();
   const identical = useIdentical(t);
   const [categoryId, setCategoryId] = useState(null);
   const [note, setNote] = useState('');
@@ -164,6 +165,7 @@ export function Inspector({ transaction: t, onClose, onPrev, onNext, onShowAll, 
           <Fact k="Date"><Mono>{weekday.format(date)} {formatDate(t.txn_date)}{formatTime(t.txn_at) ? ` · ${formatTime(t.txn_at)}` : ''}</Mono></Fact>
           {t.posting_date && t.posting_date !== t.txn_date && <Fact k="Posted"><Mono>{formatDate(t.posting_date)}</Mono></Fact>}
           {t.value_date && t.value_date !== t.txn_date && <Fact k="Value date"><Mono>{formatDate(t.value_date)}</Mono></Fact>}
+          <Fact k="Account"><Box component="span" sx={{ fontWeight: 600 }}>{accountName(t.account_id) || '—'}</Box>{t.direction === 'credit' ? ' · money in' : ' · money out'}</Fact>
           {txnTypeLabel(t.txn_type) && <Fact k="Type">{txnTypeLabel(t.txn_type)}</Fact>}
           {t.source && <Fact k="Source">{sourceLabel(t.source)}</Fact>}
           <Fact k="Category by">{t.category_source === 'rule' ? 'Rule' : t.category_source === 'manual' ? 'You' : <Box component="span" sx={{ color: 'cockpit.tx3', fontStyle: 'italic' }}>not set</Box>}</Fact>

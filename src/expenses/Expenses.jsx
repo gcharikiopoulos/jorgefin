@@ -514,7 +514,7 @@ function Details({ rows, prevRows, nameOf, topOf, colorOf, accountName }) {
                   <Box component="td" sx={{ ...tdSx, ...wrapOnPhone }} title={[r.name, r.note].filter(Boolean).join(' · ')}>
                     <Box component="span" sx={{ fontWeight: 600 }}>{r.name}</Box>
                     {r.note && <Box component="span" sx={{ color: 'cockpit.tx3', ml: 1, display: { xs: 'none', sm: 'inline' } }}>{r.note}</Box>}
-                    <Box sx={phoneLine}>{formatDayMonth(r.txn_date)} · {r.categoryName}{r.note ? ` · ${r.note}` : ''}</Box>
+                    <Box sx={phoneLine}>{formatDayMonth(r.txn_date)} · {r.categoryName} · {r.account}{r.note ? ` · ${r.note}` : ''}</Box>
                   </Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, color: 'cockpit.tx2' }}>{r.categoryName}</Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowMd, color: 'cockpit.tx3' }}>{r.account}</Box>

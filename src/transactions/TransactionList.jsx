@@ -10,7 +10,7 @@ import { CategorySelect } from '../components/CategorySelect.jsx';
 import { Label, Mono } from '../dashboard/parts.jsx';
 import { Inspector } from './Inspector.jsx';
 import { amount, categoryTree, formatDayMonth, formatMonth, formatTime, parseDate, signedAmount, sourceShort, txnName, txnTypeLabel } from '../format.js';
-import { useCategories, useMonths, useRefreshAfterWrite } from '../hooks.js';
+import { useAccountName, useAccounts, useCategories, useMonths, useRefreshAfterWrite } from '../hooks.js';
 import { monoSx } from '../theme.js';
 import { CONTROL, ROW, TOP_BAR } from '../components/dense.js';
 import { SortTh } from '../components/SortTh.jsx';
@@ -76,6 +76,7 @@ function FilterRail({ searchRef, rows }) {
   const { filterValues, setFilters, total, sort, setSort } = useListContext();
   const { data: months = [] } = useMonths();
   const { data: categories = [] } = useCategories();
+  const { data: accounts = [] } = useAccounts();
   const set = (key, value) => {
     const next = { ...filterValues, [key]: value };
     if (value === '' || value == null) delete next[key];
@@ -84,7 +85,7 @@ function FilterRail({ searchRef, rows }) {
   const uncatOnly = filterValues.category_id === 'none';
   // On phones the filters fold away behind one button; search stays visible.
   const [open, setOpen] = useState(false);
-  const active = ['month', 'category_id', 'txn_type', 'source', 'direction', 'description_norm'].filter((k) => filterValues[k] != null && filterValues[k] !== '').length;
+  const active = ['month', 'account_id', 'category_id', 'txn_type', 'source', 'direction', 'description_norm'].filter((k) => filterValues[k] != null && filterValues[k] !== '').length;
   const inflow = rows.filter((r) => r.direction === 'credit').reduce((s, r) => s + num(r.signed_amount), 0);
   const outflow = rows.filter((r) => r.direction !== 'credit').reduce((s, r) => s + num(r.signed_amount), 0);
   const uncatCount = rows.filter((r) => r.category_id == null).length;
@@ -119,6 +120,10 @@ function FilterRail({ searchRef, rows }) {
           <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>,
           ...p.children.map((c) => <MenuItem key={c.id} value={c.id} sx={{ pl: 3.5 }}>{c.name}</MenuItem>),
         ])}
+      </RailSelect>
+      <RailSelect label="Account" value={filterValues.account_id} onChange={(v) => set('account_id', v)} width={150}>
+        <MenuItem value="">All</MenuItem>
+        {accounts.map((a) => <MenuItem key={a.id} value={a.id}>{a.name}</MenuItem>)}
       </RailSelect>
       <RailSelect label="Type" value={filterValues.txn_type} onChange={(v) => set('txn_type', v)} width={110}>
         <MenuItem value="">All</MenuItem>
@@ -198,6 +203,7 @@ const th = { ...monoSx, fontSize: 13, fontWeight: 500, color: 'cockpit.tx3', tex
 const td = { px: 1.5, height: ROW, fontSize: 14, borderBottom: 1, borderColor: 'cockpit.line', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 0 };
 const hideSm = { display: { xs: 'none', md: 'table-cell' } };
 const hideXs = { display: { xs: 'none', sm: 'table-cell' } };
+const hideBelowLg = { display: { xs: 'none', lg: 'table-cell' } };
 
 function Ledger() {
   const { data, isPending, filterValues, sort, setSort, setFilters } = useListContext();
@@ -206,7 +212,8 @@ function Ledger() {
   const wide = useMediaQuery((t) => t.breakpoints.up('lg'));
   const md = useMediaQuery((t) => t.breakpoints.up('md'));
   const sm = useMediaQuery((t) => t.breakpoints.up('sm'));
-  const cols = md ? 7 : sm ? 5 : 2; // columns actually shown, for the full-width rows
+  const cols = wide ? 8 : md ? 7 : sm ? 6 : 2; // columns actually shown, for the full-width rows
+  const accountName = useAccountName();
   const [cursor, setCursor] = useState(-1);
   const [inspectId, setInspectId] = useState(null);
   const [selected, setSelected] = useState(() => new Set());
@@ -287,8 +294,9 @@ function Ledger() {
                 </Box>
                 <SortTh field="txn_date" sort={sort} onSort={setSort} sx={{ ...th, ...hideXs, width: byDay ? 76 : 120 }}>{byDay ? 'Time' : 'Date'}</SortTh>
                 <SortTh field="merchant_name" first="ASC" sort={sort} onSort={setSort} sx={th}>Merchant · bank description</SortTh>
-                <SortTh field="txn_type" first="ASC" sort={sort} onSort={setSort} sx={{ ...th, ...hideSm, width: 130 }}>Type</SortTh>
+                <SortTh field="txn_type" first="ASC" sort={sort} onSort={setSort} sx={{ ...th, ...hideBelowLg, width: 130 }}>Type</SortTh>
                 <SortTh field="category" first="ASC" sort={sort} onSort={setSort} sx={{ ...th, width: { sm: 160, md: 190 } }}>Category</SortTh>
+                <SortTh field="account_id" first="ASC" sort={sort} onSort={setSort} sx={{ ...th, ...hideXs, width: { sm: 130, md: 150 } }}>Account</SortTh>
                 <SortTh field="source" first="ASC" sort={sort} onSort={setSort} sx={{ ...th, ...hideSm, width: 92 }}>Source</SortTh>
                 <SortTh field="amount" sort={sort} onSort={setSort} sx={{ ...th, width: { xs: 104, sm: 120 }, textAlign: 'right' }}>Amount €</SortTh>
               </tr>
@@ -339,10 +347,12 @@ function Ledger() {
                               {(byDay ? formatTime(r.txn_at) : formatDayMonth(r.txn_date)) && <Mono sx={{ fontSize: 13 }}>{byDay ? formatTime(r.txn_at) : formatDayMonth(r.txn_date)}</Mono>}
                               <CategoryTag wrap categoryId={r.category_id} name={r.category} color={r.color} sx={{ px: 0.75, fontSize: 12.5, minHeight: 22 }} />
                               {r.split_count > 0 && <span>Split · {r.split_count + (num(r.split_total) < num(r.amount) ? 1 : 0)}</span>}
+                              <span>{accountName(r.account_id)}</span>
                             </Stack>
                           </Box>
-                          <Box component="td" sx={{ ...td, ...hideSm, fontSize: 13.5, color: 'cockpit.tx2' }}>{txnTypeLabel(r.txn_type)}</Box>
+                          <Box component="td" sx={{ ...td, ...hideBelowLg, fontSize: 13.5, color: 'cockpit.tx2' }}>{txnTypeLabel(r.txn_type)}</Box>
                           <Box component="td" sx={{ ...td, ...hideXs, whiteSpace: 'normal', overflow: 'visible', py: 0.5, px: 1.5 }}><CategoryTag wrap categoryId={r.category_id} name={r.category} color={r.color} />{r.split_count > 0 && <Box component="span" sx={{ display: 'block', fontSize: 12.5, color: 'cockpit.tx3', mt: 0.25 }}>Split · {r.split_count + (num(r.split_total) < num(r.amount) ? 1 : 0)} parts</Box>}</Box>
+                          <Box component="td" sx={{ ...td, ...hideXs, fontSize: 13.5, color: 'cockpit.tx2' }} title={accountName(r.account_id)}>{accountName(r.account_id)}</Box>
                           <Box component="td" sx={{ ...td, ...hideSm, ...monoSx, fontSize: 13, color: 'cockpit.tx3' }}>{sourceShort(r.source)}</Box>
                           <Box component="td" sx={{ ...td, ...monoSx, fontSize: { xs: 15, sm: 14 }, fontWeight: 600, textAlign: 'right', verticalAlign: { xs: 'top', sm: 'middle' }, pt: { xs: 1, sm: 0 }, pl: { xs: 0.5, sm: 1.5 }, pr: { xs: 1.25, sm: 1.5 }, color: r.direction === 'credit' ? 'cockpit.pos' : 'cockpit.tx' }}>{signedAmount(r.signed_amount)}</Box>
                         </Box>
