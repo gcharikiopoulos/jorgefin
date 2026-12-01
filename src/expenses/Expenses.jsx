@@ -13,6 +13,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useCategories, useMonths } from '../hooks.js';
 import { num } from '../backend.js';
+import { TxnMeta, TxnTitle } from '../components/TxnLine.jsx';
 import { amount, axisAmount, categoryColor, formatDayMonth, formatMonth, formatShortMonth, txnName } from '../format.js';
 import { EmptyOrDenied, avg, thisMonth, transactionsLink } from '../dashboard/Dashboard.jsx';
 import { Card, Figure, MonthSwitch, TextLink } from '../dashboard/Overview.jsx';
@@ -512,9 +513,9 @@ function Details({ rows, prevRows, nameOf, topOf, colorOf, accountName }) {
                 <tr key={`${r.id}-${r.split_id ?? 0}`}>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, color: 'cockpit.tx2' }}>{formatDayMonth(r.txn_date)}</Box>
                   <Box component="td" sx={{ ...tdSx, ...wrapOnPhone }} title={[r.name, r.note].filter(Boolean).join(' · ')}>
-                    <Box component="span" sx={{ fontWeight: 600 }}>{r.name}</Box>
+                    <TxnTitle t={r} sx={{ display: { xs: '-webkit-box', sm: 'inline' } }} />
                     {r.note && <Box component="span" sx={{ color: 'cockpit.tx3', ml: 1, display: { xs: 'none', sm: 'inline' } }}>{r.note}</Box>}
-                    <Box sx={phoneLine}>{formatDayMonth(r.txn_date)} · {r.categoryName} · {r.account}{r.note ? ` · ${r.note}` : ''}</Box>
+                    <TxnMeta t={r} categoryLabel={r.categoryName} split={false} note show={{ date: { xs: 'inline', sm: 'none' }, category: { xs: 'inline-flex', sm: 'none' }, note: { xs: 'inline', sm: 'none' } }} sx={{ display: { xs: 'flex', md: 'none' }, mt: 0.25 }} />
                   </Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, color: 'cockpit.tx2' }}>{r.categoryName}</Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowMd, color: 'cockpit.tx3' }}>{r.account}</Box>

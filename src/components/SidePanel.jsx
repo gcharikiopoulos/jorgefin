@@ -3,16 +3,15 @@ import { Box, Button, Drawer, IconButton, Skeleton, Stack, Typography, useMediaQ
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useDataProvider } from 'react-admin';
 import CloseIcon from '@mui/icons-material/Close';
-import { CategoryTag } from './CategoryTag.jsx';
 import { Inspector } from '../transactions/Inspector.jsx';
 import { Label, Mono } from '../dashboard/parts.jsx';
 import { tableSx, tdSx, thSx } from './dense.js';
-import { formatDayMonth, formatTime, signedAmount, txnName } from '../format.js';
+import { formatDayMonth, signedAmount } from '../format.js';
 import { monoSx } from '../theme.js';
 import { TOP_BAR } from './dense.js';
 import { SortTh } from './SortTh.jsx';
 import { num } from '../backend.js';
-import { useAccountName } from '../hooks.js';
+import { TxnMeta, TxnTitle } from './TxnLine.jsx';
 
 export const PANEL_WIDTH = 380;
 
@@ -65,7 +64,6 @@ export function PanelHeader({ tag = 'Details', title, subtitle, icon, onClose, a
 // Transactions matching `filter`, newest first, 50 at a time. Clicking one opens
 // the transaction panel. `note(row)` can add a line under a row.
 export function PanelTransactions({ filter, showCategory = true, note, title = 'Transactions' }) {
-  const accountName = useAccountName();
   const dataProvider = useDataProvider();
   const [limit, setLimit] = useState(50);
   const [selected, setSelected] = useState(null);
@@ -105,7 +103,6 @@ export function PanelTransactions({ filter, showCategory = true, note, title = '
         </tr></thead>
         <tbody>
           {rows.map((r) => {
-            const { name } = txnName(r);
             const extra = note?.(r);
             return (
               <Box component="tr" key={r.id} onClick={() => setSelected(r)} tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') setSelected(r); }}
@@ -113,14 +110,9 @@ export function PanelTransactions({ filter, showCategory = true, note, title = '
                 {/* The panel is narrow on every screen: the date column keeps just the day,
                     the time goes under the name, and long names wrap to a second line. */}
                 <Box component="td" sx={{ ...tdSx, ...monoSx, fontSize: 13, color: 'cockpit.tx2', pl: 1.5, verticalAlign: 'top', pt: 1.25 }}>{formatDayMonth(r.txn_date)}</Box>
-                <Box component="td" sx={{ ...tdSx, whiteSpace: 'normal', py: 0.75 }} title={name}>
-                  <Box sx={{ fontWeight: 600, fontSize: 14, lineHeight: 1.3, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', ...(r.merchant_name ? {} : { fontWeight: 500, color: 'cockpit.tx2' }) }}>{name}</Box>
-                  <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: '2px 8px', mt: 0.25, minWidth: 0 }}>
-                    {formatTime(r.txn_at) && <Mono sx={{ fontSize: 12.5, color: 'cockpit.tx3' }}>{formatTime(r.txn_at)}</Mono>}
-                    {showCategory && <CategoryTag categoryId={r.category_id} name={r.category} color={r.color} sx={{ height: 20, minHeight: 20, fontSize: 12.5 }} />}
-                    <Box component="span" sx={{ fontSize: 12.5, color: 'cockpit.tx3' }}>{accountName(r.account_id)}</Box>
-                    {extra && <Mono sx={{ fontSize: 12.5, color: 'cockpit.tx3', overflow: 'hidden', textOverflow: 'ellipsis' }}>{extra}</Mono>}
-                  </Stack>
+                <Box component="td" sx={{ ...tdSx, whiteSpace: 'normal', py: 0.75 }}>
+                  <TxnTitle t={r} sx={{ fontSize: 14 }} />
+                  <TxnMeta t={r} date="time" category={showCategory} extra={extra} sx={{ mt: 0.25 }} />
                 </Box>
                 <Box component="td" sx={{ ...tdSx, ...monoSx, fontSize: 14, fontWeight: 600, textAlign: 'right', pr: 1.5, verticalAlign: 'top', pt: 1.25, color: r.direction === 'credit' ? 'cockpit.pos' : 'cockpit.tx' }}>{signedAmount(r.signed_amount)}</Box>
               </Box>

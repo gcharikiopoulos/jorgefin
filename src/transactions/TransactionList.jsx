@@ -10,6 +10,7 @@ import { CategorySelect } from '../components/CategorySelect.jsx';
 import { Label, Mono } from '../dashboard/parts.jsx';
 import { Inspector } from './Inspector.jsx';
 import { amount, categoryTree, formatDayMonth, formatMonth, formatTime, parseDate, signedAmount, sourceShort, txnName, txnTypeLabel } from '../format.js';
+import { TxnMeta, TxnTitle, splitParts } from '../components/TxnLine.jsx';
 import { useAccountName, useAccounts, useCategories, useMonths, useRefreshAfterWrite } from '../hooks.js';
 import { monoSx } from '../theme.js';
 import { CONTROL, ROW, TOP_BAR } from '../components/dense.js';
@@ -340,18 +341,13 @@ function Ledger() {
                           </Box>
                           <Box component="td" sx={{ ...td, ...hideXs, ...monoSx, fontSize: 13.5, color: 'cockpit.tx3' }}>{byDay ? formatTime(r.txn_at) || '—' : `${formatDayMonth(r.txn_date)}${formatTime(r.txn_at) ? ` ${formatTime(r.txn_at)}` : ''}`}</Box>
                           <Box component="td" sx={{ ...td, whiteSpace: { xs: 'normal', sm: 'nowrap' }, py: { xs: 1, sm: 0 }, pl: { xs: 1.25, sm: 1.5 }, pr: { xs: 0.5, sm: 1.5 } }} title={[name, extra].filter(Boolean).join(' · ')}>
-                            <Box component="span" sx={{ fontWeight: 600, ...(r.merchant_name ? {} : { fontWeight: 500, color: 'cockpit.tx2' }), display: { xs: '-webkit-box', sm: 'inline' }, WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: { xs: 'hidden', sm: 'visible' }, overflowWrap: 'anywhere', lineHeight: 1.3 }}>{name}</Box>
+                            <TxnTitle t={r} sx={{ display: { xs: '-webkit-box', sm: 'inline' }, overflow: { xs: 'hidden', sm: 'visible' } }} />
                             {extra && <Mono sx={{ fontSize: 13, color: 'cockpit.tx3', ml: 1, display: { xs: 'none', sm: 'inline' } }}>{extra}</Mono>}
-                            {/* Phones: time, category and split on a second line. */}
-                            <Stack direction="row" sx={{ display: { xs: 'flex', sm: 'none' }, alignItems: 'center', flexWrap: 'wrap', gap: '2px 8px', mt: 0.5, fontSize: 13, color: 'cockpit.tx3' }}>
-                              {(byDay ? formatTime(r.txn_at) : formatDayMonth(r.txn_date)) && <Mono sx={{ fontSize: 13 }}>{byDay ? formatTime(r.txn_at) : formatDayMonth(r.txn_date)}</Mono>}
-                              <CategoryTag wrap categoryId={r.category_id} name={r.category} color={r.color} sx={{ px: 0.75, fontSize: 12.5, minHeight: 22 }} />
-                              {r.split_count > 0 && <span>Split · {r.split_count + (num(r.split_total) < num(r.amount) ? 1 : 0)}</span>}
-                              <span>{accountName(r.account_id)}</span>
-                            </Stack>
+                            {/* Phones: the columns hidden there, on a second line. */}
+                            <TxnMeta t={r} date={byDay ? 'time' : 'day'} sx={{ display: { xs: 'flex', sm: 'none' }, mt: 0.5, fontSize: 13 }} />
                           </Box>
                           <Box component="td" sx={{ ...td, ...hideBelowLg, fontSize: 13.5, color: 'cockpit.tx2' }}>{txnTypeLabel(r.txn_type)}</Box>
-                          <Box component="td" sx={{ ...td, ...hideXs, whiteSpace: 'normal', overflow: 'visible', py: 0.5, px: 1.5 }}><CategoryTag wrap categoryId={r.category_id} name={r.category} color={r.color} />{r.split_count > 0 && <Box component="span" sx={{ display: 'block', fontSize: 12.5, color: 'cockpit.tx3', mt: 0.25 }}>Split · {r.split_count + (num(r.split_total) < num(r.amount) ? 1 : 0)} parts</Box>}</Box>
+                          <Box component="td" sx={{ ...td, ...hideXs, whiteSpace: 'normal', overflow: 'visible', py: 0.5, px: 1.5 }}><CategoryTag wrap categoryId={r.category_id} name={r.category} color={r.color} />{splitParts(r) > 0 && <Box component="span" sx={{ display: 'block', fontSize: 12.5, color: 'cockpit.tx3', mt: 0.25 }}>Split · {splitParts(r)} parts</Box>}</Box>
                           <Box component="td" sx={{ ...td, ...hideXs, fontSize: 13.5, color: 'cockpit.tx2' }} title={accountName(r.account_id)}>{accountName(r.account_id)}</Box>
                           <Box component="td" sx={{ ...td, ...hideSm, ...monoSx, fontSize: 13, color: 'cockpit.tx3' }}>{sourceShort(r.source)}</Box>
                           <Box component="td" sx={{ ...td, ...monoSx, fontSize: { xs: 15, sm: 14 }, fontWeight: 600, textAlign: 'right', verticalAlign: { xs: 'top', sm: 'middle' }, pt: { xs: 1, sm: 0 }, pl: { xs: 0.5, sm: 1.5 }, pr: { xs: 1.25, sm: 1.5 }, color: r.direction === 'credit' ? 'cockpit.pos' : 'cockpit.tx' }}>{signedAmount(r.signed_amount)}</Box>

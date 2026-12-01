@@ -11,7 +11,8 @@ import { Box, Button, IconButton, MenuItem, Skeleton, Stack, TextField, Typograp
 import { useQuery } from '@tanstack/react-query';
 import { Title, useDataProvider } from 'react-admin';
 import SwapIcon from '@mui/icons-material/SwapHoriz';
-import { useAccountName, useCategories } from '../hooks.js';
+import { useCategories } from '../hooks.js';
+import { TxnMeta, TxnTitle } from '../components/TxnLine.jsx';
 import { num } from '../backend.js';
 import { amount, categoryColor, formatDayMonth, formatMonth, formatShortMonth, txnName } from '../format.js';
 import { transactionsLink } from '../dashboard/Dashboard.jsx';
@@ -316,7 +317,6 @@ function changeSentence(m) {
 
 function Drill({ cat, a, b, labelA, labelB, isAvg, onClose }) {
   const [tab, setTab] = useState('b');
-  const accountName = useAccountName();
   const subs = cat.subs.length > 1 || (cat.subs[0] && cat.subs[0].key !== cat.key);
   const movers = cat.merchants.filter((m) => Math.abs(m.diff) >= 1).slice(0, 3);
   const pays = tab === 'a' ? cat.payA : cat.payB;
@@ -373,7 +373,7 @@ function Drill({ cat, a, b, labelA, labelB, isAvg, onClose }) {
           {pays.slice(0, 60).map((r) => (
             <Stack key={`${r.id}-${r.split_id ?? 0}`} direction="row" sx={{ alignItems: 'center', gap: 1.25, minHeight: 40, borderTop: 1, borderColor: 'cockpit.line' }}>
               <Box sx={{ ...mono, fontSize: 13, color: 'cockpit.tx3', width: 46, flex: 'none' }}>{formatDayMonth(r.txn_date)}</Box>
-              <Box sx={{ fontSize: 14, flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{txnName(r).name}<Box component="span" sx={{ display: 'block', fontSize: 12.5, color: 'cockpit.tx3' }}>{accountName(r.account_id)}</Box></Box>
+              <Box sx={{ fontSize: 14, flex: 1, minWidth: 0, py: 0.5 }}><TxnTitle t={r} /><TxnMeta t={r} date={false} category={false} split={false} note /></Box>
               <Box sx={{ ...mono, fontSize: 14, fontWeight: 600, color: spendOf(r) < 0 ? 'cockpit.pos' : undefined }}>{spendOf(r) < 0 ? `+${amount(-spendOf(r))}` : amount(spendOf(r))}</Box>
             </Stack>
           ))}

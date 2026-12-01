@@ -9,8 +9,9 @@ import { useDataProvider } from 'react-admin';
 import { Inspector } from '../transactions/Inspector.jsx';
 import { SplitLayout } from '../components/SidePanel.jsx';
 import { SortTh, sortRows } from '../components/SortTh.jsx';
-import { hideBelowMd, hideBelowSm, phoneLine, rowSx, tableSx, tdSx, thSx, wrapOnPhone } from '../components/dense.js';
+import { hideBelowMd, hideBelowSm, rowSx, tableSx, tdSx, thSx, wrapOnPhone } from '../components/dense.js';
 import { useAccountName, useCategories } from '../hooks.js';
+import { TxnMeta, TxnTitle } from '../components/TxnLine.jsx';
 import { amount, formatDayMonth, txnName } from '../format.js';
 import { num } from '../backend.js';
 
@@ -100,10 +101,10 @@ export function ExplainList() {
                 <Box component="tr" key={r.id} onClick={() => setSelectedId((id) => (id === r.id ? null : r.id))} aria-selected={selectedId === r.id} sx={rowSx({ active: selectedId === r.id })}>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, color: 'cockpit.tx2' }}>{formatDayMonth(r.txn_date)}</Box>
                   <Box component="td" sx={{ ...tdSx, ...wrapOnPhone }} title={[r.name, r.note].filter(Boolean).join(' · ')}>
-                    <Box component="span" sx={{ fontWeight: 600 }}>{r.name}</Box>
+                    <TxnTitle t={r} sx={{ display: { xs: '-webkit-box', sm: 'inline' } }} />
                     {r.note && <Box component="span" sx={{ color: 'cockpit.tx3', ml: 1, display: { xs: 'none', sm: 'inline' } }}>{r.note}</Box>}
                     {r.split_count > 0 && <Box component="span" sx={{ color: 'cockpit.tx3', ml: 1, display: { xs: 'none', sm: 'inline' } }}>· split</Box>}
-                    <Box sx={{ ...phoneLine, display: { xs: 'block', md: 'none' } }}><Box component="span" sx={{ display: { sm: 'none' } }}>{formatDayMonth(r.txn_date)} · {r.category} · </Box>{accountName(r.account_id)}{r.split_count > 0 ? ` · ${amount(r.amount)} split` : ''}</Box>
+                    <TxnMeta t={r} note show={{ date: { xs: 'inline', sm: 'none' }, category: { xs: 'inline-flex', sm: 'none' }, note: { xs: 'inline', sm: 'none' } }} sx={{ display: { xs: 'flex', md: 'none' }, mt: 0.25 }} />
                   </Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowSm, color: 'cockpit.tx2' }}>{r.category}</Box>
                   <Box component="td" sx={{ ...tdSx, ...hideBelowMd, color: 'cockpit.tx2' }}>{accountName(r.account_id)}</Box>

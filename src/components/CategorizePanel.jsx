@@ -6,6 +6,7 @@ import { Fact, PanelBar } from '../transactions/Inspector.jsx';
 import { Mono } from '../dashboard/parts.jsx';
 import { formatDate, normalizeText, signedAmount } from '../format.js';
 import { MIN_PREFIX, useDebounced } from './PrefixField.jsx';
+import { useAccountNames } from './TxnLine.jsx';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -13,6 +14,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // transaction panel: the same bar, name and amount (the group's net), facts, the
 // shared categorise form, then the transactions its rule would categorise.
 export function CategorizePanel({ item, onClose, onSaved, onPrev, onNext }) {
+  const accountNames = useAccountNames();
   const [cover, setCover] = useState({ scope: 'same', prefix: '' });
   const previewPrefix = normalizeText(useDebounced(cover.prefix));
 
@@ -37,6 +39,7 @@ export function CategorizePanel({ item, onClose, onSaved, onPrev, onNext }) {
         </Box>
         <Box>
           <Fact k="Transactions">{plural(Number(item.txn_count), 'transaction')}{outN && inN ? ` · ${outN} out · ${inN} in` : inN ? ' · money in' : ' · money out'}</Fact>
+          <Fact k={item.account_ids?.length > 1 ? 'Accounts' : 'Account'}><Box component="span" sx={{ fontWeight: 600 }}>{accountNames(item.account_ids) || '—'}</Box></Fact>
           <Fact k="Seen"><Mono>{item.first_seen === item.last_seen ? formatDate(item.first_seen) : `${formatDate(item.first_seen)} – ${formatDate(item.last_seen)}`}</Mono></Fact>
           <Fact k="Bank text"><Mono sx={{ fontSize: 13, color: 'cockpit.tx2' }}>{item.description_norm}</Mono></Fact>
         </Box>
