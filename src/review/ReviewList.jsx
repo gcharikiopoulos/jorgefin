@@ -47,6 +47,7 @@ function ReviewBody() {
   const [cursor, setCursor] = useState(-1);
   const rowRefs = useRef(new Map());
   const selected = data.find((r) => r.id === selectedId) || null;
+  const selectedIndex = data.findIndex((r) => r.id === selectedId);
 
   // After a rule is saved its group leaves the queue: move on to the next one.
   const next = (item) => {
@@ -91,7 +92,8 @@ function ReviewBody() {
   const inn = data.reduce((s, r) => s + Math.max(num(r.net_amount), 0), 0);
 
   return (
-    <SplitLayout panel={selected && <CategorizePanel item={selected} onClose={() => setSelectedId(null)} onSaved={next} />} onClose={() => setSelectedId(null)}>
+    <SplitLayout panel={selected && <CategorizePanel item={selected} onClose={() => setSelectedId(null)} onSaved={next}
+      onPrev={selectedIndex > 0 ? () => openAt(selectedIndex - 1) : undefined} onNext={selectedIndex >= 0 && selectedIndex < data.length - 1 ? () => openAt(selectedIndex + 1) : undefined} />} onClose={() => setSelectedId(null)}>
       <Box sx={{ bgcolor: 'cockpit.panel', borderRadius: '14px', overflow: 'hidden' }}>
         <Stack direction="row" sx={{ alignItems: 'center', gap: { xs: 0.5, sm: 1.5 }, flexWrap: 'wrap', minHeight: 56, px: 2, py: 1.25 }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 0.75 }}>
