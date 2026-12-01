@@ -1,21 +1,18 @@
-// Right-hand inspector for one transaction: facts, category form (optionally a rule
-// for every transaction with the same description) and that description's history.
+// The transaction panel, the same wherever a transaction is opened: facts, the
+// shared categorise form, split, and that description's history.
 
-import { useEffect, useState } from 'react';
-import { Alert, Box, Button, IconButton, Stack, TextField } from '@mui/material';
+import { Box, Button, IconButton, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useDataProvider, useNotify, useRefresh } from 'react-admin';
+import { useDataProvider } from 'react-admin';
 import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import { CategorySelect } from '../components/CategorySelect.jsx';
 import { CategoryTag } from '../components/CategoryTag.jsx';
 import { SplitEditor } from '../components/SplitEditor.jsx';
-import { useIdentical } from '../components/SetCategoryDialog.jsx';
+import { CategoriseForm } from '../components/CategoriseForm.jsx';
 import { Label, Mono } from '../dashboard/parts.jsx';
-import { amount, formatDate, formatShortMonth, formatTime, normalizeText, parseDate, signedAmount, sourceLabel, suggestPrefix, txnName, txnTypeLabel } from '../format.js';
-import { MIN_PREFIX, PrefixField, Segments } from '../components/PrefixField.jsx';
-import { useAccountName, useRefreshAfterWrite } from '../hooks.js';
+import { amount, formatDate, formatShortMonth, formatTime, parseDate, signedAmount, sourceLabel, txnName, txnTypeLabel } from '../format.js';
+import { useAccountName } from '../hooks.js';
 import { num } from '../backend.js';
 
 const weekday = new Intl.DateTimeFormat('el-GR', { weekday: 'short' });
@@ -75,62 +72,12 @@ function Fact({ k, children }) {
 }
 
 export function Inspector({ transaction: t, onClose, onPrev, onNext, onShowAll, splitOpen = false }) {
-  const dataProvider = useDataProvider();
-  const notify = useNotify();
-  const refresh = useRefresh();
-  const refreshQueries = useRefreshAfterWrite();
   const accountName = useAccountName();
-  const identical = useIdentical(t);
-  const [categoryId, setCategoryId] = useState(null);
-  const [note, setNote] = useState('');
-  const [scope, setScope] = useState('one'); // one | same | prefix
-  const [prefix, setPrefix] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    setCategoryId(t?.category_id ?? null);
-    setNote(t?.note ?? '');
-    setScope('one');
-    setPrefix(suggestPrefix(t?.description_norm));
-    setError('');
-  }, [t]);
-
   if (!t) return null;
   const { name, detail } = txnName(t);
   const unc = t.category_id == null;
-  const others = identical.data?.others ?? 0;
-  const manualOthers = identical.data?.manualOthers ?? 0;
   const credit = t.direction === 'credit';
   const date = parseDate(t.txn_date);
-
-  const save = async (event) => {
-    event.preventDefault();
-    if (!categoryId) return setError('Choose a category.');
-    const prefixNorm = normalizeText(prefix);
-    if (scope === 'prefix' && prefixNorm.length < MIN_PREFIX) return setError(`The pattern needs at least ${MIN_PREFIX} characters.`);
-    setSaving(true);
-    setError('');
-    try {
-      await dataProvider.setCategory({ txnId: t.id, categoryId, note: note.trim() || null });
-      if (scope === 'same' && others > 0) {
-        const updated = await dataProvider.categorize({ pattern: t.description_norm, categoryId, matchType: 'exact' });
-        notify(`Category set on this and ${updated} other ${updated === 1 ? 'transaction' : 'transactions'}`, { type: 'success' });
-      } else if (scope === 'prefix') {
-        const updated = await dataProvider.categorize({ pattern: prefixNorm, categoryId, matchType: 'prefix' });
-        notify(`Category set on this and ${updated} other ${updated === 1 ? 'transaction' : 'transactions'} starting with "${prefixNorm}"; future ones follow`, { type: 'success' });
-      } else {
-        notify('Category updated', { type: 'success' });
-      }
-      refreshQueries();
-      refresh();
-    } catch (err) {
-      console.error(err);
-      setError(navigator.onLine ? 'Could not save. Please try again.' : 'You are offline.');
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const splitBox = t.direction !== 'credit' && (
     <Box>
@@ -174,26 +121,7 @@ export function Inspector({ transaction: t, onClose, onPrev, onNext, onShowAll, 
 
         {splitOpen && splitBox}
 
-        <Box component="form" onSubmit={save} sx={{ borderRadius: '12px', p: 2, display: 'flex', flexDirection: 'column', gap: 1.25, bgcolor: 'cockpit.panel2' }}>
-          <Box sx={{ fontSize: 15, fontWeight: 600 }}>Categorise</Box>
-          <CategorySelect id="inspector-category" value={categoryId} onChange={setCategoryId} />
-          <TextField label="Note" value={note} onChange={(e) => setNote(e.target.value)} slotProps={{ htmlInput: { maxLength: 200 } }} fullWidth />
-          <Box>
-            <Label component="div" sx={{ mb: 0.5 }}>Apply to</Label>
-            <Segments fullWidth label="Apply to" value={scope} onChange={setScope}
-              options={[['one', 'This one'], ...(others > 0 ? [['same', `All ${others + 1} same`]] : []), ['prefix', 'Starts with']]} />
-            {scope === 'same' && (
-              <Mono component="div" sx={{ fontSize: 13, color: 'cockpit.tx3', mt: 0.75 }}>
-                Every transaction with exactly this description, now and in future imports.{manualOthers > 0 ? ` ${manualOthers} set by hand keep their category.` : ''}
-              </Mono>
-            )}
-          </Box>
-          {scope === 'prefix' && <PrefixField value={prefix} onChange={setPrefix} description={t.description_norm} />}
-          {error && <Alert severity="error" sx={{ py: 0 }}>{error}</Alert>}
-          <Button type="submit" variant="contained" disabled={saving} fullWidth>
-            {scope === 'same' && others ? `Save + apply to ${others}` : scope === 'prefix' ? 'Save + create rule' : 'Save'}
-          </Button>
-        </Box>
+        <CategoriseForm transaction={t} />
 
         {!splitOpen && splitBox}
 

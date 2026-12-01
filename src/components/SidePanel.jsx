@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useDataProvider } from 'react-admin';
 import CloseIcon from '@mui/icons-material/Close';
 import { CategoryTag } from './CategoryTag.jsx';
-import { SetCategoryDialog } from './SetCategoryDialog.jsx';
+import { Inspector } from '../transactions/Inspector.jsx';
 import { Label, Mono } from '../dashboard/parts.jsx';
 import { tableSx, tdSx, thSx } from './dense.js';
 import { formatDayMonth, formatTime, signedAmount, txnName } from '../format.js';
@@ -63,7 +63,7 @@ export function PanelHeader({ tag = 'Details', title, subtitle, icon, onClose, a
 }
 
 // Transactions matching `filter`, newest first, 50 at a time. Clicking one opens
-// the category dialog. `note(row)` can add a line under a row.
+// the transaction panel. `note(row)` can add a line under a row.
 export function PanelTransactions({ filter, showCategory = true, note, title = 'Transactions' }) {
   const accountName = useAccountName();
   const dataProvider = useDataProvider();
@@ -133,7 +133,10 @@ export function PanelTransactions({ filter, showCategory = true, note, title = '
           <Button onClick={() => setLimit((n) => n + 50)} disabled={query.isFetching}>Show more</Button>
         </Box>
       )}
-      <SetCategoryDialog transaction={selected} onClose={() => setSelected(null)} />
+      {/* The same transaction panel as the Ledger, over this one. */}
+      <Drawer anchor="right" open={!!selected} onClose={() => setSelected(null)} slotProps={{ paper: { sx: { width: { xs: '100%', sm: PANEL_WIDTH + 40 }, bgcolor: 'cockpit.panel' } } }}>
+        {selected && <Inspector transaction={rows.find((r) => r.id === selected.id) || selected} onClose={() => setSelected(null)} />}
+      </Drawer>
     </Box>
   );
 }
