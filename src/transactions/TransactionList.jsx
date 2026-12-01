@@ -14,9 +14,9 @@ import { useAccountName, useAccounts, useCategories, useMonths, useRefreshAfterW
 import { monoSx } from '../theme.js';
 import { CONTROL, ROW, TOP_BAR } from '../components/dense.js';
 import { SortTh } from '../components/SortTh.jsx';
+import { PANEL_WIDTH as INSPECTOR_WIDTH } from '../components/SidePanel.jsx';
 import { num } from '../backend.js';
 
-const INSPECTOR_WIDTH = 340;
 const dayFmt = new Intl.DateTimeFormat('el-GR', { weekday: 'short', day: '2-digit', month: '2-digit' });
 const TYPES = [['card_purchase', 'Card purchase'], ['card_refund', 'Card refund'], ['atm_withdrawal', 'Cash withdrawal'], ['transfer', 'Transfer'], ['payment', 'Payment']];
 const SOURCES = [['card_alert', 'Card alert'], ['account_alert', 'Account alert'], ['statement_csv', 'Statement'], ['manual', 'By hand']];

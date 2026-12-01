@@ -14,7 +14,7 @@ import { SortTh } from './SortTh.jsx';
 import { num } from '../backend.js';
 import { useAccountName } from '../hooks.js';
 
-const PANEL_WIDTH = 380;
+export const PANEL_WIDTH = 380;
 
 // Page content with a panel on the right. On wide screens the panel sits beside
 // the content and stays in view while it scrolls; on small screens it slides in.

@@ -62,12 +62,25 @@ function History({ transaction, onShowAll }) {
   );
 }
 
-function Fact({ k, children }) {
+export function Fact({ k, children }) {
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: '104px minmax(0, 1fr)', columnGap: 1, alignItems: 'baseline', py: 0.875, borderBottom: 1, borderColor: 'cockpit.line' }}>
       <Label>{k}</Label>
       <Box sx={{ fontSize: 14, minWidth: 0, overflowWrap: 'anywhere' }}>{children}</Box>
     </Box>
+  );
+}
+
+// The bar on top of every panel: its title, previous / next, and close.
+export function PanelBar({ title, onPrev, onNext, onClose }) {
+  return (
+    <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, height: { xs: 52, md: 40 }, px: 1.5, '& .MuiIconButton-root': { p: { xs: '10px', md: '6px' } }, borderBottom: 1, borderColor: 'cockpit.line', flex: 'none' }}>
+      <Box sx={{ fontSize: 15, fontWeight: 600 }}>{title}</Box>
+      <Box sx={{ flexGrow: 1 }} />
+      <IconButton aria-label="Previous (K)" onClick={onPrev} disabled={!onPrev}><KeyboardArrowUpIcon sx={{ fontSize: 20 }} /></IconButton>
+      <IconButton aria-label="Next (J)" onClick={onNext} disabled={!onNext}><KeyboardArrowDownIcon sx={{ fontSize: 20 }} /></IconButton>
+      <IconButton aria-label="Close (Esc)" onClick={onClose}><CloseIcon sx={{ fontSize: 20 }} /></IconButton>
+    </Stack>
   );
 }
 
@@ -87,13 +100,7 @@ export function Inspector({ transaction: t, onClose, onPrev, onNext, onShowAll, 
   );
   return (
     <Box component="aside" aria-label="Selected transaction" sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, bgcolor: 'cockpit.panel', height: '100%' }}>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, height: { xs: 52, md: 40 }, px: 1.5, '& .MuiIconButton-root': { p: { xs: '10px', md: '6px' } }, borderBottom: 1, borderColor: 'cockpit.line', flex: 'none' }}>
-        <Box sx={{ fontSize: 15, fontWeight: 600 }}>Transaction</Box>
-        <Box sx={{ flexGrow: 1 }} />
-        <IconButton aria-label="Previous transaction (K)" onClick={onPrev} disabled={!onPrev}><KeyboardArrowUpIcon sx={{ fontSize: 20 }} /></IconButton>
-        <IconButton aria-label="Next transaction (J)" onClick={onNext} disabled={!onNext}><KeyboardArrowDownIcon sx={{ fontSize: 20 }} /></IconButton>
-        <IconButton aria-label="Close (Esc)" onClick={onClose}><CloseIcon sx={{ fontSize: 20 }} /></IconButton>
-      </Stack>
+      <PanelBar title="Transaction" onPrev={onPrev} onNext={onNext} onClose={onClose} />
 
       <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.75, overflow: 'auto' }}>
         <Box>
