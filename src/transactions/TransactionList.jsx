@@ -254,7 +254,7 @@ function Ledger() {
       else if ((e.key === 'Enter' || e.key === 'c') && rows[cursor]) {
         e.preventDefault();
         setInspectId(rows[cursor].id);
-        if (e.key === 'c') setTimeout(() => document.getElementById('inspector-category')?.focus(), 50);
+        if (e.key === 'c') setTimeout(() => document.getElementById('categorise-category')?.focus(), 50);
       }
     };
     window.addEventListener('keydown', onKey);

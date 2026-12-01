@@ -79,7 +79,7 @@ function ReviewBody() {
       else if ((e.key === 'Enter' || e.key === 'c') && data[cursor]) {
         e.preventDefault();
         setSelectedId(data[cursor].id);
-        if (e.key === 'c') setTimeout(() => document.getElementById('review-category')?.focus(), 50);
+        if (e.key === 'c') setTimeout(() => document.getElementById('categorise-category')?.focus(), 50);
       }
     };
     window.addEventListener('keydown', onKey);
